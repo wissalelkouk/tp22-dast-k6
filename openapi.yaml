@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: contact-api
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/health:
+    get:
+      summary: État du service
+      responses:
+        "200":
+          description: Service disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+  /api/contact:
+    post:
+      summary: Envoyer un message de contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, message]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 200 }
+                message: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        "201":
+          description: Message reçu
+        "400":
+          description: Données invalides
+        "413":
+          description: Corps trop volumineux

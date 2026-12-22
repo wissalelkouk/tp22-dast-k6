@@ -1,0 +1,17 @@
+# TP22 : cible de test (OWASP Juice Shop, application VOLONTAIREMENT vulnérable) + reverse proxy Nginx.
+# À n'exécuter que sur la VM de lab : ne jamais exposer Juice Shop sur un réseau partagé.
+name: tp22
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v17.3.0
+    ports:
+      - "127.0.0.1:3000:3000" # accès direct (sans durcissement)
+
+  proxy:
+    image: nginx:1.29-alpine
+    depends_on: [juice-shop]
+    ports:
+      - "127.0.0.1:8080:80" # accès via le proxy (durci en partie 3)
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro

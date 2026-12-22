@@ -1,0 +1,55 @@
+# TP22 partie 6 : DAST (ZAP) + tests de charge (k6) sur la cible démarrée DANS le job.
+name: dast-and-performance
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dast-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Démarrer la cible
+        run: docker compose up -d --wait
+
+      - name: Attendre que Juice Shop réponde via le proxy
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "http://localhost:8080/rest/products/search?q=apple"; then
+              echo "cible prête"; exit 0
+            fi
+            sleep 5
+          done
+          echo "la cible ne répond pas"; docker compose logs --tail 50; exit 1
+
+      - name: ZAP baseline via le proxy (règles bloquantes)
+        run: |
+          mkdir -p reports && chmod 777 reports
+          cp zap/rules.tsv reports/rules.tsv
+          docker run --rm --network host -v "$PWD/reports:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:8080 -m 2 -c rules.tsv \
+            -r zap-report.html -J zap-report.json
+
+      - name: Publier le rapport ZAP
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: zap-report
+          path: reports/
+          if-no-files-found: warn
+
+      - name: k6 smoke (seuils bloquants)
+        run: docker run --rm -i --network host -e BASE_URL=http://localhost:8080 grafana/k6 run - < k6/smoke.js
+
+      - name: k6 load (seuils bloquants)
+        run: docker run --rm -i --network host -e BASE_URL=http://localhost:8080 grafana/k6 run - < k6/load.js
+
+      - name: Arrêter la cible
+        if: always()
+        run: docker compose down -v

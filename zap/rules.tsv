@@ -1,0 +1,9 @@
+10098	FAIL	(Cross-Domain Misconfiguration) CORS ouvert a tous : bloquant
+10003	IGNORE	(Vulnerable JS Library) dependance Angular : traitee par la SCA, hors portee du proxy
+10038	IGNORE	(CSP absente) CSP volontairement en Report-Only le temps de calibrer la politique
+10017	IGNORE	(Cross-Domain JS Inclusion) scripts tiers de la cible volontairement vulnerable
+10049	IGNORE	(Storable but Non-Cacheable) sans impact securite
+10096	IGNORE	(Timestamp Disclosure) valeurs numeriques, faux positif probable
+10109	IGNORE	(Modern Web Application) informatif
+10110	IGNORE	(Dangerous JS Functions) code applicatif de la cible, a traiter cote developpement
+90004	IGNORE	(Cross-Origin-Embedder-Policy absent) en-tete de durcissement avance, a traiter cote proxy
